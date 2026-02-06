@@ -15,7 +15,8 @@ const firebaseConfig = {
   projectId: "wyrm-chat",
   storageBucket: "wyrm-chat.firebasestorage.app",
   messagingSenderId: "543614890114",
-  appId: "1:543614890114:web:03400887e27a640c01849b"
+  appId: "1:543614890114:web:03400887e27a640c01849b",
+  measurementId: "G-8EJGYC40D6"
 };
 
 const app = initializeApp(firebaseConfig);
