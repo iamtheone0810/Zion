@@ -2,66 +2,734 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>ZION</title>
+    <title>ZION - Secure Workspace</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Icons -->
+    <meta name="description" content="Professional creative workspace">
+    
+    <!-- Favicon - Changes based on dashboard -->
+    <link id="favicon" rel="icon" type="image/png" href="assets/photoshop-logo.png">
+    
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- CSS -->
+    
+    <!-- Main CSS -->
     <link rel="stylesheet" href="design.css">
 </head>
-
 <body>
 
-<header class="header">
-    <img id="logo" src="https://i.ibb.co/q3tHL4vL/wyrm-studio.png" height="160">
-</header>
-
-<div class="content-container">
-
-    <!-- HOME -->
-    <div class="section active" id="home-section"></div>
-
-    <!-- CHAT -->
-    <div class="section" id="chat-section">
-        <div class="chat-container">
-
-            <div class="chat-messages" id="chat-messages">
-                <div class="chat-line system">[ WYRM SHIP CHAT ]</div>
-                <div class="chat-line system">type and press SEND</div>
+    <!-- ================= AUTHENTICATION PAGE ================= -->
+    <div id="auth-page" class="auth-container">
+        <div class="auth-box">
+            <div class="auth-logo">
+                <img src="assets/wyrm-studio.png" alt="ZION" height="80">
             </div>
-
-            <div class="chat-input">
-                <input type="text" id="chat-input" placeholder="> type message..." />
-                <button onclick="sendMessage()">SEND</button>
-            </div>
+            <h2>Secure Access</h2>
+            <p class="auth-subtitle">Enter your revolution code</p>
+            
+            <form id="auth-form">
+                <div class="input-group">
+                    <label for="revolution-code">Revolution Code</label>
+                    <input type="password" id="revolution-code" placeholder="8-character code" maxlength="8" required>
+                </div>
+                
+                <div class="input-group" id="nickname-group" style="display:none;">
+                    <label for="nickname">Nickname (First time only)</label>
+                    <input type="text" id="nickname" placeholder="Choose your alias" maxlength="20">
+                </div>
+                
+                <button type="submit" class="auth-btn">
+                    <i class="fas fa-lock"></i> Access Workspace
+                </button>
+            </form>
+            
+            <p class="auth-footer">
+                <small>Encrypted connection • Auto-wipe enabled</small>
+            </p>
         </div>
     </div>
 
-    <!-- VIDEO -->
-    <div class="section" id="video-section">
-        <iframe id="chill-video"
-            src="https://www.youtube.com/embed/LPpYmqb8ug4?autoplay=1&mute=1&loop=1&playlist=LPpYmqb8ug4"
-            allowfullscreen>
-        </iframe>
+    <!-- ================= BROKEN/UNDER DEV PAGE ================= -->
+    <div id="broken-page" class="broken-container" style="display:none;">
+        <div class="broken-content">
+            <div class="broken-icon">
+                <i class="fas fa-tools"></i>
+            </div>
+            <h1>503 - Service Temporarily Unavailable</h1>
+            <h2>System Under Maintenance</h2>
+            <p>We're currently performing scheduled maintenance to improve our creative suite.</p>
+            <div class="broken-details">
+                <p><strong>Estimated downtime:</strong> 2-4 hours</p>
+                <p><strong>Last updated:</strong> <span id="maintenance-time"></span></p>
+                <p><strong>Status:</strong> <span class="status-badge">In Progress</span></p>
+            </div>
+            <div class="broken-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 67%"></div>
+                </div>
+                <p>Update installation: 67% complete</p>
+            </div>
+            <button onclick="location.reload()" class="retry-btn">
+                <i class="fas fa-sync-alt"></i> Check Again
+            </button>
+            <p class="broken-footer">
+                If you believe this is an error, contact your system administrator.<br>
+                Error Code: MAINT_2024_CREATIVE_SUITE
+            </p>
+        </div>
     </div>
 
-    <div class="section" id="instagram-section">
-    <div class="instagram-grid" id="archive-grid"></div>
+    <!-- ================= MAIN APPLICATION ================= -->
+    <div id="main-app" style="display:none;">
+        
+        <!-- Top Navigation Bar -->
+        <header class="top-nav">
+            <div class="nav-left">
+                <img id="app-logo" src="assets/photoshop-logo.png" alt="App" height="24">
+                <span id="app-name">Adobe Photoshop CC 2015</span>
+            </div>
+            <div class="nav-center">
+                <div class="menu-bar">
+                    <span class="menu-item">File</span>
+                    <span class="menu-item">Edit</span>
+                    <span class="menu-item">Image</span>
+                    <span class="menu-item">Layer</span>
+                    <span class="menu-item">Select</span>
+                    <span class="menu-item">Filter</span>
+                    <span class="menu-item">3D</span>
+                    <span class="menu-item">View</span>
+                    <span class="menu-item">Window</span>
+                    <span class="menu-item">Help</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="user-info">
+                    <span id="display-username">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <button id="dashboard-switcher" class="nav-btn">
+                    <i class="fas fa-th"></i>
+                </button>
+                <button id="mini-window-btn" class="nav-btn" title="Floating Mode">
+                    <i class="fas fa-compress-alt"></i>
+                </button>
+                <button id="wipe-btn" class="nav-btn danger" title="Emergency Wipe">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+        </header>
 
-</div>
+        <!-- Dashboard Switcher Modal -->
+        <div id="dashboard-modal" class="modal">
+            <div class="modal-content">
+                <h3>Select Workspace</h3>
+                <div class="dashboard-grid">
+                    <div class="dashboard-card" data-dashboard="photoshop">
+                        <img src="assets/photoshop-logo.png" alt="Photoshop">
+                        <span>Photoshop CC</span>
+                    </div>
+                    <div class="dashboard-card" data-dashboard="aftereffects">
+                        <img src="assets/aftereffects-logo.png" alt="After Effects">
+                        <span>After Effects</span>
+                    </div>
+                    <div class="dashboard-card" data-dashboard="metaads">
+                        <img src="assets/meta-ads-logo.png" alt="Meta Ads">
+                        <span>Meta Ads Manager</span>
+                    </div>
+                    <div class="dashboard-card" data-dashboard="capcut">
+                        <img src="assets/capcut-logo.png" alt="CapCut">
+                        <span>CapCut Desktop</span>
+                    </div>
+                </div>
+                <button class="close-modal" onclick="closeDashboardModal()">Close</button>
+            </div>
+        </div>
 
-<footer class="buttons">
-    <a href="#" data-section="chat-section">Chat</a>
-    <a href="#" data-section="home-section" class="active">Home</a>
-    <a href="#" data-section="instagram-section">Archive</a>
-    <a href="#" data-section="video-section">Chill</a>
-</footer>
+        <!-- ================= PHOTOSHOP DASHBOARD ================= -->
+        <div id="photoshop-dashboard" class="dashboard active">
+            <div class="ps-container">
+                <!-- Left Toolbar -->
+                <div class="ps-toolbar">
+                    <div class="tool active" title="Move Tool (V)"><i class="fas fa-arrows-alt"></i></div>
+                    <div class="tool" title="Marquee Tool (M)"><i class="far fa-square"></i></div>
+                    <div class="tool" title="Lasso Tool (L)"><i class="fas fa-draw-polygon"></i></div>
+                    <div class="tool" title="Magic Wand (W)"><i class="fas fa-magic"></i></div>
+                    <div class="tool" title="Crop Tool (C)"><i class="fas fa-crop-alt"></i></div>
+                    <div class="tool" title="Eyedropper (I)"><i class="fas fa-eye-dropper"></i></div>
+                    <div class="tool" title="Spot Healing (J)"><i class="fas fa-band-aid"></i></div>
+                    <div class="tool" title="Brush Tool (B)"><i class="fas fa-paint-brush"></i></div>
+                    <div class="tool" title="Clone Stamp (S)"><i class="fas fa-copy"></i></div>
+                    <div class="tool" title="History Brush (Y)"><i class="fas fa-history"></i></div>
+                    <div class="tool" title="Eraser (E)"><i class="fas fa-eraser"></i></div>
+                    <div class="tool" title="Gradient (G)"><i class="fas fa-fill-drip"></i></div>
+                    <div class="tool" title="Blur/Sharpen (R)"><i class="fas fa-tint"></i></div>
+                    <div class="tool" title="Dodge/Burn (O)"><i class="fas fa-adjust"></i></div>
+                    <div class="tool" title="Pen Tool (P)"><i class="fas fa-pen"></i></div>
+                    <div class="tool" title="Text Tool (T)"><i class="fas fa-font"></i></div>
+                    <div class="tool" title="Path Selection (A)"><i class="fas fa-vector-square"></i></div>
+                    <div class="tool" title="Rectangle (U)"><i class="far fa-square"></i></div>
+                    <div class="tool" title="Hand Tool (H)"><i class="fas fa-hand-paper"></i></div>
+                    <div class="tool" title="Zoom (Z)"><i class="fas fa-search"></i></div>
+                    <div class="tool-color">
+                        <div class="color-swap"><i class="fas fa-exchange-alt"></i></div>
+                        <div class="color-box">
+                            <div class="color-fg" style="background:#000"></div>
+                            <div class="color-bg" style="background:#fff"></div>
+                        </div>
+                    </div>
+                    <div class="tool-mode">
+                        <i class="fas fa-expand-alt"></i>
+                    </div>
+                </div>
 
+                <!-- Main Canvas Area -->
+                <div class="ps-main">
+                    <!-- Options Bar -->
+                    <div class="ps-options">
+                        <div class="options-group">
+                            <span class="option-label">Mode:</span>
+                            <select class="option-select"><option>Normal</option><option>Multiply</option><option>Screen</option></select>
+                        </div>
+                        <div class="options-group">
+                            <span class="option-label">Opacity:</span>
+                            <input type="range" min="0" max="100" value="100" class="option-slider">
+                            <span class="option-value">100%</span>
+                        </div>
+                        <div class="options-group">
+                            <span class="option-label">Flow:</span>
+                            <input type="range" min="0" max="100" value="100" class="option-slider">
+                            <span class="option-value">100%</span>
+                        </div>
+                        <div class="options-group">
+                            <label><input type="checkbox" checked> Erase to History</label>
+                        </div>
+                    </div>
 
-<script type="module" src="fonc.js?v=1"></script>
+                    <!-- Canvas -->
+                    <div class="ps-canvas-container">
+                        <div class="ps-canvas" id="ps-canvas">
+                            <!-- Chat messages appear as "layers" here -->
+                            <div class="canvas-info">
+                                <span id="canvas-zoom">100%</span>
+                                <span id="canvas-doc-size">Doc: 9.01M/0 bytes</span>
+                            </div>
+                        </div>
+                    </div>
 
-<script async src="//www.instagram.com/embed.js"></script>
+                    <!-- Status Bar -->
+                    <div class="ps-status">
+                        <span id="ps-status-text">Ready</span>
+                        <span id="ps-memory">Memory: 4.2GB</span>
+                    </div>
+                </div>
+
+                <!-- Right Panels -->
+                <div class="ps-panels">
+                    <!-- History Panel -->
+                    <div class="ps-panel">
+                        <div class="panel-header">
+                            <span>History</span>
+                            <div class="panel-icons">
+                                <i class="fas fa-camera"></i>
+                                <i class="fas fa-trash"></i>
+                            </div>
+                        </div>
+                        <div class="panel-content" id="ps-history">
+                            <div class="history-item active">
+                                <i class="fas fa-paint-brush"></i> New
+                            </div>
+                            <div class="history-item">
+                                <i class="fas fa-file"></i> New
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Properties Panel -->
+                    <div class="ps-panel">
+                        <div class="panel-header">Properties</div>
+                        <div class="panel-content">
+                            <p class="no-props">No Properties</p>
+                        </div>
+                    </div>
+
+                    <!-- Color Panel -->
+                    <div class="ps-panel">
+                        <div class="panel-tabs">
+                            <span class="tab active">Color</span>
+                            <span class="tab">Swatches</span>
+                        </div>
+                        <div class="panel-content">
+                            <div class="color-picker">
+                                <div class="color-gradient"></div>
+                                <div class="color-slider"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layers Panel -->
+                    <div class="ps-panel layers-panel">
+                        <div class="panel-tabs">
+                            <span class="tab active">Layers</span>
+                            <span class="tab">Channels</span>
+                            <span class="tab">Paths</span>
+                        </div>
+                        <div class="panel-content" id="ps-layers">
+                            <div class="layer-item">
+                                <div class="layer-visibility"><i class="fas fa-eye"></i></div>
+                                <div class="layer-thumb"></div>
+                                <span class="layer-name">Background</span>
+                                <div class="layer-lock"><i class="fas fa-lock"></i></div>
+                            </div>
+                            <!-- Chat messages appear here as layers -->
+                        </div>
+                        <div class="layer-footer">
+                            <i class="fas fa-link"></i>
+                            <i class="fas fa-filter"></i>
+                            <i class="fas fa-plus"></i>
+                            <i class="fas fa-trash"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input (Disguised as Layer Name) -->
+            <div class="chat-input-container">
+                <input type="text" id="chat-input" placeholder="> Type message..." class="chat-input">
+                <button onclick="sendMessage()" class="chat-send">
+                    <i class="fas fa-check"></i> Apply
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= AFTER EFFECTS DASHBOARD ================= -->
+        <div id="aftereffects-dashboard" class="dashboard">
+            <div class="ae-container">
+                <!-- Project Panel -->
+                <div class="ae-panel-left">
+                    <div class="ae-panel-header">Project</div>
+                    <div class="ae-panel-content" id="ae-project">
+                        <div class="ae-folder">
+                            <i class="fas fa-folder"></i> Compositions
+                            <div class="ae-comp">
+                                <i class="fas fa-film"></i> Chat_Comp_01
+                            </div>
+                        </div>
+                        <div class="ae-folder">
+                            <i class="fas fa-folder"></i> Footage
+                        </div>
+                        <div class="ae-folder">
+                            <i class="fas fa-folder"></i> Assets
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Composition Panel -->
+                <div class="ae-center">
+                    <div class="ae-comp-panel">
+                        <div class="ae-comp-header">
+                            <span>Composition: Chat_Comp_01</span>
+                            <div class="ae-comp-controls">
+                                <span>Renderer: Mercury GPU</span>
+                                <span>100%</span>
+                            </div>
+                        </div>
+                        <div class="ae-comp-view" id="ae-comp-view">
+                            <!-- Messages appear as animated elements -->
+                        </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="ae-timeline">
+                        <div class="ae-timeline-header">
+                            <div class="ae-time-ruler">
+                                <span>0:00</span>
+                                <span>0:05</span>
+                                <span>0:10</span>
+                                <span>0:15</span>
+                                <span>0:20</span>
+                                <span>0:25</span>
+                                <span>0:30</span>
+                            </div>
+                        </div>
+                        <div class="ae-timeline-content" id="ae-timeline">
+                            <!-- Layers with keyframes -->
+                            <div class="ae-layer">
+                                <div class="ae-layer-name">Message_Layer_01</div>
+                                <div class="ae-layer-bar" style="width: 200px"></div>
+                            </div>
+                        </div>
+                        <div class="ae-timeline-controls">
+                            <button class="ae-btn"><i class="fas fa-step-backward"></i></button>
+                            <button class="ae-btn"><i class="fas fa-play"></i></button>
+                            <button class="ae-btn"><i class="fas fa-step-forward"></i></button>
+                            <span class="ae-timecode" id="ae-timecode">0:00:00:00</span>
+                            <button class="ae-btn ram-preview">RAM Preview</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panels -->
+                <div class="ae-panel-right">
+                    <div class="ae-panel-header">Effect Controls</div>
+                    <div class="ae-panel-content">
+                        <div class="ae-effect">
+                            <span>Opacity</span>
+                            <input type="range" min="0" max="100" value="100">
+                        </div>
+                        <div class="ae-effect">
+                            <span>Position</span>
+                            <div class="ae-value">X: 960 Y: 540</div>
+                        </div>
+                        <div class="ae-effect">
+                            <span>Scale</span>
+                            <div class="ae-value">100%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-container">
+                <input type="text" id="chat-input-ae" placeholder="> Type message..." class="chat-input">
+                <button onclick="sendMessageAE()" class="chat-send">
+                    <i class="fas fa-plus"></i> Add Keyframe
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= META ADS DASHBOARD ================= -->
+        <div id="metaads-dashboard" class="dashboard">
+            <div class="meta-container">
+                <!-- Header -->
+                <div class="meta-header">
+                    <div class="meta-logo">
+                        <img src="assets/meta-ads-logo.png" alt="Meta" height="32">
+                        <span>Meta Ads</span>
+                    </div>
+                    <h2>Overview</h2>
+                    <div class="meta-filters">
+                        <select class="meta-select"><option>Placement</option></select>
+                        <select class="meta-select"><option>Account Name</option></select>
+                        <select class="meta-select"><option>1 Dec 2024 - 31 Dec 2024</option></select>
+                    </div>
+                </div>
+
+                <!-- Performance Cards -->
+                <div class="meta-performance">
+                    <div class="meta-card">
+                        <h3>Spend</h3>
+                        <div class="meta-value" id="meta-spend">112.3K</div>
+                        <div class="meta-change negative">↓12.7%</div>
+                        <div class="meta-sparkline"></div>
+                    </div>
+                    <div class="meta-card">
+                        <h3>Impressions</h3>
+                        <div class="meta-value" id="meta-impressions">20.5M</div>
+                        <div class="meta-change negative">↓14.2%</div>
+                        <div class="meta-sparkline"></div>
+                    </div>
+                    <div class="meta-card">
+                        <h3>Reach</h3>
+                        <div class="meta-value" id="meta-reach">5.4M</div>
+                        <div class="meta-change negative">↓19.2%</div>
+                        <div class="meta-sparkline"></div>
+                    </div>
+                    <div class="meta-card">
+                        <h3>Frequency</h3>
+                        <div class="meta-value" id="meta-frequency">14.6</div>
+                        <div class="meta-change positive">↑6.1%</div>
+                        <div class="meta-sparkline"></div>
+                    </div>
+                    <div class="meta-card">
+                        <h3>Clicks</h3>
+                        <div class="meta-value" id="meta-clicks">263.9K</div>
+                        <div class="meta-change negative">↓13.7%</div>
+                        <div class="meta-sparkline"></div>
+                    </div>
+                    <div class="meta-card">
+                        <h3>Leads</h3>
+                        <div class="meta-value" id="meta-leads">3.1K</div>
+                        <div class="meta-change negative">↓32.4%</div>
+                        <div class="meta-sparkline"></div>
+                    </div>
+                    <div class="meta-card">
+                        <h3>Purchases</h3>
+                        <div class="meta-value" id="meta-purchases">2.7K</div>
+                        <div class="meta-change negative">↓23.8%</div>
+                        <div class="meta-sparkline"></div>
+                    </div>
+                    <div class="meta-card">
+                        <h3>ROAS</h3>
+                        <div class="meta-value" id="meta-roas">5.0</div>
+                        <div class="meta-change positive">↑26.9%</div>
+                        <div class="meta-sparkline"></div>
+                    </div>
+                </div>
+
+                <!-- Chart and Table -->
+                <div class="meta-content">
+                    <div class="meta-chart-section">
+                        <h3>Budget distribution</h3>
+                        <div class="meta-pie-chart">
+                            <canvas id="meta-pie-canvas"></canvas>
+                        </div>
+                        <div class="meta-legend">
+                            <div class="legend-item"><span class="legend-color" style="background:#ff9800"></span>OUTCOME_SALES</div>
+                            <div class="legend-item"><span class="legend-color" style="background:#4caf50"></span>CONVERSIONS</div>
+                            <div class="legend-item"><span class="legend-color" style="background:#9c27b0"></span>OUTCOME_ENGAGEMENT</div>
+                            <div class="legend-item"><span class="legend-color" style="background:#e91e63"></span>OUTCOME_TRAFFIC</div>
+                            <div class="legend-item"><span class="legend-color" style="background:#2196f3"></span>OUTCOME_LEADS</div>
+                            <div class="legend-item"><span class="legend-color" style="background:#00bcd4"></span>OUTCOME_AWARENESS</div>
+                        </div>
+                    </div>
+
+                    <div class="meta-table-section">
+                        <h3>Performances by Campaign Objectives</h3>
+                        <table class="meta-table">
+                            <thead>
+                                <tr>
+                                    <th>Campaign Objective</th>
+                                    <th>Spend</th>
+                                    <th>Impressions</th>
+                                    <th>CPM</th>
+                                    <th>Clicks</th>
+                                    <th>CPC</th>
+                                    <th>Leads</th>
+                                    <th>Purchases</th>
+                                    <th>ROAS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="meta-table-body">
+                                <!-- Rows generated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="meta-footer">
+                    <div class="meta-brand">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23666' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z'/%3E%3C/svg%3E" alt="catchr" height="20">
+                        <span>catchr</span>
+                    </div>
+                    <div class="meta-links">
+                        <button>Template Gallery</button>
+                        <button>Connectors list</button>
+                        <button>More about Metrics</button>
+                        <button>Understand Meta Ads</button>
+                    </div>
+                    <div class="meta-support">support@catchr.io</div>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-container">
+                <input type="text" id="chat-input-meta" placeholder="> Type message..." class="chat-input">
+                <button onclick="sendMessageMeta()" class="chat-send">
+                    <i class="fas fa-bullhorn"></i> Publish
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= CAPCUT DASHBOARD ================= -->
+        <div id="capcut-dashboard" class="dashboard">
+            <div class="capcut-container">
+                <!-- Top Bar -->
+                <div class="capcut-topbar">
+                    <div class="capcut-logo">
+                        <img src="assets/capcut-logo.png" alt="CapCut" height="24">
+                        <span>CapCut</span>
+                    </div>
+                    <div class="capcut-menu">
+                        <span>Menu</span>
+                        <span class="capcut-autosave">Auto save local at <span id="capcut-time">16:30:20</span></span>
+                    </div>
+                    <div class="capcut-title">This is a title</div>
+                    <div class="capcut-actions">
+                        <button class="capcut-btn">Shortcut</button>
+                        <button class="capcut-btn export">
+                            <i class="fas fa-upload"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="capcut-main">
+                    <!-- Left Panel -->
+                    <div class="capcut-left">
+                        <div class="capcut-tabs">
+                            <div class="capcut-tab active">Media</div>
+                            <div class="capcut-tab">Audio</div>
+                            <div class="capcut-tab">Text</div>
+                            <div class="capcut-tab">Stickers</div>
+                            <div class="capcut-tab">Effects</div>
+                            <div class="capcut-tab">Transition</div>
+                            <div class="capcut-tab">Filters</div>
+                        </div>
+                        <div class="capcut-panel">
+                            <div class="capcut-panel-tabs">
+                                <span class="active">Local</span>
+                                <span>Import</span>
+                            </div>
+                            <button class="capcut-import-btn">
+                                <i class="fas fa-plus"></i> Import
+                            </button>
+                            <div class="capcut-media-grid" id="capcut-media">
+                                <!-- Media thumbnails -->
+                                <div class="capcut-media-item">
+                                    <div class="capcut-thumb"></div>
+                                    <span>00:21</span>
+                                </div>
+                                <div class="capcut-media-item">
+                                    <div class="capcut-thumb"></div>
+                                    <span>00:39</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Center Preview -->
+                    <div class="capcut-center">
+                        <div class="capcut-player">
+                            <div class="capcut-video" id="capcut-video">
+                                <!-- Messages appear as video frames -->
+                            </div>
+                            <div class="capcut-controls">
+                                <span class="capcut-timecode" id="capcut-current">00:00:02:45</span>
+                                <span>/</span>
+                                <span class="capcut-timecode" id="capcut-total">00:00:27:58</span>
+                                <button class="capcut-play"><i class="fas fa-pause"></i></button>
+                                <button class="capcut-quality">Original</button>
+                            </div>
+                        </div>
+
+                        <!-- Timeline -->
+                        <div class="capcut-timeline">
+                            <div class="capcut-timeline-ruler">
+                                <span>0:00</span>
+                                <span>0:10</span>
+                                <span>0:20</span>
+                                <span>0:30</span>
+                                <span>0:40</span>
+                                <span>0:50</span>
+                                <span>1:00</span>
+                                <span>1:10</span>
+                                <span>1:20</span>
+                                <span>1:30</span>
+                            </div>
+                            <div class="capcut-timeline-tracks" id="capcut-tracks">
+                                <div class="capcut-track">
+                                    <div class="capcut-track-label">Effects - Edit | Filters | Adjust | Name.mov</div>
+                                    <div class="capcut-track-content">
+                                        <div class="capcut-clip">
+                                            <div class="capcut-clip-frames"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="capcut-track">
+                                    <div class="capcut-track-label">Speed 2.0x Audio.aac</div>
+                                    <div class="capcut-track-content">
+                                        <div class="capcut-audio-waveform"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="capcut-playhead"></div>
+                        </div>
+                    </div>
+
+                    <!-- Right Panel -->
+                    <div class="capcut-right">
+                        <div class="capcut-right-tabs">
+                            <span class="active">Video</span>
+                            <span>Audio</span>
+                            <span>Speed</span>
+                            <span>Animate</span>
+                            <span>Adjust</span>
+                        </div>
+                        <div class="capcut-panel">
+                            <div class="capcut-subtabs">
+                                <span class="active">Basic</span>
+                                <span>Cutout</span>
+                                <span>Mask</span>
+                                <span>Canvas</span>
+                            </div>
+                            <div class="capcut-control-group">
+                                <label><input type="checkbox" checked> Filters</label>
+                                <div class="capcut-control">
+                                    <span>Name</span>
+                                    <select><option>90s</option></select>
+                                </div>
+                                <div class="capcut-control">
+                                    <span>Strength</span>
+                                    <input type="range" min="0" max="100" value="50">
+                                    <span>50%</span>
+                                </div>
+                            </div>
+                            <div class="capcut-control-group">
+                                <label><input type="checkbox" checked> Effects</label>
+                                <div class="capcut-effect-item">
+                                    <span>NO.1 Motion Blur</span>
+                                    <i class="fas fa-trash"></i>
+                                </div>
+                            </div>
+                            <div class="capcut-control-group">
+                                <label><input type="checkbox" checked> Position & Size</label>
+                                <div class="capcut-control">
+                                    <span>Zoom</span>
+                                    <input type="range" min="0" max="100" value="50">
+                                    <span>50%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-container">
+                <input type="text" id="chat-input-capcut" placeholder="> Type message..." class="chat-input">
+                <button onclick="sendMessageCapCut()" class="chat-send">
+                    <i class="fas fa-plus"></i> Add to Timeline
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= MINI FLOATING WINDOW ================= -->
+        <div id="mini-window" class="mini-window" style="display:none;">
+            <div class="mini-header">
+                <img id="mini-logo" src="assets/photoshop-logo.png" height="16">
+                <span id="mini-title">Chat</span>
+                <div class="mini-controls">
+                    <button onclick="expandWindow()"><i class="fas fa-expand"></i></button>
+                    <button onclick="closeMiniWindow()"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+            <div class="mini-content">
+                <div class="mini-messages" id="mini-messages"></div>
+                <div class="mini-input">
+                    <input type="text" id="mini-input" placeholder="Type...">
+                    <button onclick="sendMiniMessage()"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= WIPE CONFIRMATION MODAL ================= -->
+        <div id="wipe-modal" class="modal">
+            <div class="modal-content danger">
+                <h3><i class="fas fa-exclamation-triangle"></i> Emergency Wipe</h3>
+                <p>Are you sure you want to wipe all data? This action cannot be undone.</p>
+                <p class="wipe-warning">All messages, history, and revolution codes will be permanently deleted.</p>
+                <div class="modal-actions">
+                    <button class="btn-cancel" onclick="closeWipeModal()">Cancel</button>
+                    <button class="btn-wipe" onclick="executeWipe()">
+                        <i class="fas fa-trash-alt"></i> WIPE EVERYTHING
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module" src="fonc.js"></script>
 </body>
 </html>
